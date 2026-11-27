@@ -82,6 +82,11 @@ in
       description = ''
         Command that opens a terminal running the program appended to it; used by
         the desktop entry. null uses `Terminal=true` and your desktop's default terminal.
+
+        The desktop entry declares `StartupWMClass=nixstore`, so pass a matching
+        class/app-id (`--class nixstore` for kitty/alacritty, `--app-id=nixstore`
+        for foot/ghostty) to make the launched window show the NixStore icon in
+        docks and taskbars instead of the terminal's.
       '';
     };
 

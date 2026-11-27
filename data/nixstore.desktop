@@ -6,5 +6,6 @@ Comment=Search, install and remove system packages
 Exec=nixstore
 Icon=nixstore
 Terminal=true
+StartupWMClass=nixstore
 Categories=System;PackageManager;
 Keywords=install;remove;uninstall;package;nix;software;app;store;
