@@ -81,12 +81,22 @@ in
       example = lib.literalExpression ''"''${pkgs.kitty}/bin/kitty --class nixstore --title NixStore"'';
       description = ''
         Command that opens a terminal running the program appended to it; used by
-        the desktop entry. null uses `Terminal=true` and your desktop's default terminal.
+        the desktop entry.
 
-        The desktop entry declares `StartupWMClass=nixstore`, so pass a matching
-        class/app-id (`--class nixstore` for kitty/alacritty, `--app-id=nixstore`
-        for foot/ghostty) to make the launched window show the NixStore icon in
-        docks and taskbars instead of the terminal's.
+        null uses the bundled `nixstore-launch` helper, which opens the program in
+        the first terminal it finds that can report the `nixstore` app id (kitty,
+        foot, ghostty, alacritty, wezterm, gnome-terminal, xfce4-terminal, urxvt,
+        xterm, st). The window then carries that app id, so it groups with the
+        desktop entry: the entry keeps the NixStore icon while running and can be
+        pinned to a dock like any other application, instead of inheriting the
+        terminal's icon. Terminals that cannot set the app id, such as konsole,
+        and the `x-terminal-emulator` fallback still launch, but show the
+        terminal's icon.
+
+        Set this to choose the terminal yourself. Pass a matching class/app-id
+        (`--class nixstore`, or `--app-id=nixstore` for foot/ghostty) to keep the
+        NixStore icon. At runtime `NIXSTORE_TERMINAL` overrides both this option
+        and the helper.
       '';
     };
 

@@ -5,8 +5,9 @@
 
   # Optional overrides (the NixOS module sets these):
   # Command that runs a program in a terminal window, e.g.
-  # "kitty --class nixstore --title NixStore". null keeps Terminal=true in the
-  # desktop entry and lets the desktop environment pick the terminal.
+  # "kitty --class nixstore --title NixStore". null uses the bundled
+  # nixstore-launch helper, which opens a terminal tagged with the nixstore app
+  # id so the window keeps the NixStore icon instead of the terminal's.
   terminalCommand ? null,
   # Defaults baked into the wrapper; NIXSTORE_FLAKE / NIXSTORE_PACKAGES_FILE
   # in the environment still take precedence.
@@ -47,6 +48,7 @@ python3Packages.buildPythonApplication {
   postInstall =
     ''
       install -Dm644 data/nixstore.desktop $out/share/applications/nixstore.desktop
+      install -Dm755 data/nixstore-launch $out/bin/nixstore-launch
       install -Dm755 data/update.sh $out/share/nixstore/update.sh
       # Bundled home-config self-heal/merge engine + classification manifest.
       # update.sh sources these from its own $out/share/nixstore/ directory.
@@ -57,16 +59,18 @@ python3Packages.buildPythonApplication {
       done
     ''
     + (
+      # Terminal=false in both cases: the launcher or the configured command
+      # supplies its own terminal window, which a Terminal=true entry would
+      # replace with the desktop's default terminal (and its icon).
       if terminalCommand == null then
         ''
           substituteInPlace $out/share/applications/nixstore.desktop \
-            --replace-fail "Exec=nixstore" "Exec=$out/bin/nixstore"
+            --replace-fail "Exec=nixstore" "Exec=$out/bin/nixstore-launch"
         ''
       else
         ''
           substituteInPlace $out/share/applications/nixstore.desktop \
-            --replace-fail "Exec=nixstore" "Exec=${terminalCommand} $out/bin/nixstore" \
-            --replace-fail "Terminal=true" "Terminal=false"
+            --replace-fail "Exec=nixstore" "Exec=${terminalCommand} $out/bin/nixstore"
         ''
     );
 

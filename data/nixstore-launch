@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Launch the NixStore TUI in a terminal window that reports the app id
+# `nixstore`, so docks and taskbars show the NixStore icon and the window groups
+# with nixstore.desktop instead of the terminal's own entry.
+#
+# NixStore is a TUI, so a bare `Terminal=true` desktop entry cannot do this: the
+# desktop launches its default terminal and the window inherits that terminal's
+# WM_CLASS/app id, which no StartupWMClass can associate with NixStore.
+set -euo pipefail
+
+app_id="nixstore"
+title="NixStore"
+prog="${NIXSTORE_PROGRAM:-$(dirname "$(readlink -f "$0")")/nixstore}"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# Explicit override wins: a full terminal command prefix, e.g.
+#   NIXSTORE_TERMINAL="/run/current-system/sw/bin/kitty --class nixstore"
+# Word splitting is intentional, so the value may carry its own flags.
+if [ -n "${NIXSTORE_TERMINAL:-}" ]; then
+  # shellcheck disable=SC2086
+  exec ${NIXSTORE_TERMINAL} "$prog" "$@"
+fi
+
+# Each branch names the flag that sets the window's WM_CLASS/app id for that
+# terminal, then how it is told which program to run.
+if have kitty; then
+  exec kitty --class "$app_id" --title "$title" "$prog" "$@"
+elif have foot; then
+  exec foot --app-id="$app_id" --title="$title" "$prog" "$@"
+elif have ghostty; then
+  exec ghostty --class="$app_id" --title="$title" -e "$prog" "$@"
+elif have alacritty; then
+  exec alacritty --class "$app_id" --title "$title" -e "$prog" "$@"
+elif have wezterm; then
+  exec wezterm start --class "$app_id" -- "$prog" "$@"
+elif have gnome-terminal; then
+  exec gnome-terminal --class="$app_id" --title="$title" -- "$prog" "$@"
+elif have xfce4-terminal; then
+  exec xfce4-terminal --class="$app_id" --title="$title" -x "$prog" "$@"
+elif have urxvt; then
+  exec urxvt -name "$app_id" -title "$title" -e "$prog" "$@"
+elif have xterm; then
+  exec xterm -class "$app_id" -T "$title" -e "$prog" "$@"
+elif have st; then
+  exec st -c "$app_id" -T "$title" -e "$prog" "$@"
+elif have x-terminal-emulator; then
+  # Last resort: this wrapper offers no way to set the app id, so the window
+  # shows the terminal's icon. Still better than failing to launch.
+  exec x-terminal-emulator -e "$prog" "$@"
+else
+  echo "nixstore-launch: no supported terminal found." >&2
+  echo "Set NIXSTORE_TERMINAL to a terminal command that tags the window, e.g." >&2
+  echo "  NIXSTORE_TERMINAL='kitty --class nixstore' nixstore-launch" >&2
+  exit 1
+fi

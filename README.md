@@ -68,7 +68,8 @@ Enable it in `configuration.nix`:
     packagesFile = ./packages.json;
     # Optional: what the list starts with when it is created.
     initialPackages = [ "git" "firefox" ];
-    # Optional: open in a specific terminal instead of the desktop default.
+    # Optional: choose the terminal yourself (default: a bundled launcher that
+    # picks one and tags the window with the nixstore app id).
     terminalCommand = "${pkgs.kitty}/bin/kitty --class nixstore --title NixStore";
   };
 }
@@ -95,7 +96,7 @@ to manage them with NixStore.
 | `programs.nixstore.flake` | `"/etc/nixos"` | System flake directory to edit and rebuild |
 | `programs.nixstore.packagesFilePath` | `"<flake>/packages.json"` | Where `packagesFile` is on disk |
 | `programs.nixstore.initialPackages` | `[ ]` | Contents when `packagesFile` is first created |
-| `programs.nixstore.terminalCommand` | `null` | Terminal command for the desktop entry (`null` = `Terminal=true`) |
+| `programs.nixstore.terminalCommand` | `null` | Terminal command for the desktop entry (`null` = bundled launcher, tagged with the `nixstore` app id) |
 | `programs.nixstore.package` | this flake | Package to use |
 
 Without the module: `nix run github:ExpressoCodes/NixStore`, or use
@@ -106,6 +107,11 @@ Without the module: `nix run github:ExpressoCodes/NixStore`, or use
 
 Launch **NixStore** from your app launcher, or run `nixstore`
 (`nixstore tui btop` opens it with a search).
+
+The desktop entry opens its own terminal window tagged with the `nixstore` app
+id, so it shows the NixStore icon while running and can be pinned to a dock like
+any other application. Set `terminalCommand`, or `NIXSTORE_TERMINAL` at runtime,
+to choose the terminal yourself.
 
 The sidebar has four sections — navigate with the mouse or arrow keys:
 
